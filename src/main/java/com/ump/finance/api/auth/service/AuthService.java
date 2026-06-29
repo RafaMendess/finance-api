@@ -1,9 +1,7 @@
 package com.ump.finance.api.auth.service;
 
-import com.ump.finance.api.auth.dto.AuthResponse;
-import com.ump.finance.api.auth.dto.LoginRequest;
-import com.ump.finance.api.auth.dto.RefreshTokenRequest;
-import com.ump.finance.api.auth.dto.RegisterRequest;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.ump.finance.api.auth.dto.*;
 import com.ump.finance.api.auth.enums.AuthProvider;
 import com.ump.finance.api.auth.security.jwt.JwtService;
 import com.ump.finance.api.common.exceptions.EmailAlreadyExistsException;
@@ -31,6 +29,8 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final JwtService jwtService;
     private final UserMapper userMapper;
+    private final GoogleTokenVerifierService googleTokenVerifierService;
+
 
 
     @Transactional
@@ -91,6 +91,32 @@ public class AuthService {
 
 
     }
+
+    @Transactional
+    public AuthResponse loginWithGoogle(GoogleLoginRequest dto){
+        GoogleIdToken.Payload payload = googleTokenVerifierService.verify(dto.idToken());
+
+        String providerUserId = payload.getSubject();
+        String email = StringNormalizer.normalizeEmail(payload.getEmail());
+        String name = StringNormalizer.trim((String) payload.get("name"));
+        String picture = (String) payload.get("picture");
+
+        User user = userCredentialRepository.
+                findByProviderAndProviderUserId(AuthProvider.GOOGLE, providerUserId).
+                map(UserCredential::getUser).
+                orElseGet(()-> findOrCreateGoogleUser(email, name, picture, providerUserId));
+
+
+        String accessToken = jwtService.generateToken(user);
+        String refreshToken = refreshTokenService.createRefreshToken(user);
+
+        return new AuthResponse(
+                userMapper.toResponse(user),
+                accessToken,
+                refreshToken,
+                jwtService.getExpirationInSeconds()
+        );
+    }
     @Transactional
     public AuthResponse refresh(RefreshTokenRequest dto){
         User user = refreshTokenService.validateAndRotate(dto.refreshToken());
@@ -117,5 +143,25 @@ public class AuthService {
                 orElseThrow((()-> new InvalidCredentialsException("Invalid user")));
 
         return userMapper.toResponse(user);
+    }
+
+
+    private User findOrCreateGoogleUser(String email, String name, String picture, String providerUserId){
+        User user = userRepository.findByEmail(email).orElseGet(()->{
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setName(name);
+            newUser.setPictureUrl(picture);
+            return newUser;
+        });
+
+        UserCredential credential = new UserCredential();
+        credential.setProvider(AuthProvider.GOOGLE);
+        credential.setProviderUserId(providerUserId);
+        credential.setUser(user);
+
+        user.getCredentials().add(credential);
+
+        return userRepository.save(user);
     }
 }
