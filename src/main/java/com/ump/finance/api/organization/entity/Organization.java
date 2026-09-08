@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "organization")
+@Table(name = "organizations")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter @Setter
