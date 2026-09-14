@@ -40,7 +40,7 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint((request, response, authException) ->
-                                response.sendError(HttpServletResponse.SC_NOT_FOUND)
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
                         )
                         .accessDeniedHandler((request, response, accessDeniedException) ->
                                 response.sendError(HttpServletResponse.SC_FORBIDDEN)
@@ -49,6 +49,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/auth/login",
+                                "/auth/login/google",
                                 "/auth/register",
                                 "/auth/logout",
                                 "/auth/refresh",
