@@ -55,7 +55,7 @@ public class OrganizationController {
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("@tenantSecurity.hasRole(#id, 'ADMIN')")
+    @PreAuthorize("@tenantSecurity.hasRole('ADMIN')")
     public ResponseEntity<OrganizationResponse> update(
             @PathVariable UUID id,
             @RequestBody @Valid UpdateOrganizationRequest request,
