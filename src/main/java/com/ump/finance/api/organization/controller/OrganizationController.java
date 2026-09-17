@@ -49,13 +49,14 @@ public class OrganizationController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@tenantSecurity.hasRole(#id, 'MEMBER')")
     public ResponseEntity<OrganizationResponse> getById(@PathVariable UUID id) {
         var response = organizationService.getById(id);
         return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("@tenantSecurity.hasRole('ADMIN')")
+    @PreAuthorize("@tenantSecurity.hasRole(#id, 'ADMIN')")
     public ResponseEntity<OrganizationResponse> update(
             @PathVariable UUID id,
             @RequestBody @Valid UpdateOrganizationRequest request,
