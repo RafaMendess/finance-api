@@ -12,7 +12,7 @@ public interface OrganizationMapper {
     OrganizationResponse toResponse(Organization organization);
 
     @Mapping(target = "active", ignore = true)
-    @Mapping (target ="id", ignore = true)
-    @Mapping (target = "createdAt", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     Organization toEntity(OrganizationRequest dto);
 }

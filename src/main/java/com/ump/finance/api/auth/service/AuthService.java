@@ -31,8 +31,6 @@ public class AuthService {
     private final UserMapper userMapper;
     private final GoogleTokenVerifierService googleTokenVerifierService;
 
-
-
     @Transactional
     public void register(RegisterRequest dto) {
 
@@ -45,6 +43,7 @@ public class AuthService {
         User user = new User();
         user.setEmail(email);
         user.setName(StringNormalizer.trim(dto.name()));
+        user.setPictureUrl(StringNormalizer.trimToNull(dto.pictureUrl()));
 
         UserCredential credential = new UserCredential();
         credential.setProvider(AuthProvider.LOCAL);
@@ -63,14 +62,13 @@ public class AuthService {
         String email = StringNormalizer.normalizeEmail(dto.email());
         User user = userRepository.findByEmail(email).orElseThrow(() ->
                 new InvalidCredentialsException("Invalid email or password"));
+        ensureUserIsActive(user);
 
-        UserCredential credential = userCredentialRepository.
-                findByProviderAndUserEmail(AuthProvider.LOCAL, email).
-                orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+        UserCredential credential = userCredentialRepository
+                .findByProviderAndUserEmail(AuthProvider.LOCAL, email)
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
 
-
-        boolean passwordMatches = passwordEncoder.
-                matches(dto.password(), credential.getPasswordHash());
+        boolean passwordMatches = passwordEncoder.matches(dto.password(), credential.getPasswordHash());
 
         if (!passwordMatches) {
             throw new InvalidCredentialsException("Invalid email or password");
@@ -87,13 +85,10 @@ public class AuthService {
                 refreshToken,
                 jwtService.getExpirationInSeconds()
         );
-
-
-
     }
 
     @Transactional
-    public AuthResponse loginWithGoogle(GoogleLoginRequest dto){
+    public AuthResponse loginWithGoogle(GoogleLoginRequest dto) {
         GoogleIdToken.Payload payload = googleTokenVerifierService.verify(dto.idToken());
 
         String providerUserId = payload.getSubject();
@@ -101,11 +96,11 @@ public class AuthService {
         String name = StringNormalizer.trim((String) payload.get("name"));
         String picture = (String) payload.get("picture");
 
-        User user = userCredentialRepository.
-                findByProviderAndProviderUserId(AuthProvider.GOOGLE, providerUserId).
-                map(UserCredential::getUser).
-                orElseGet(()-> findOrCreateGoogleUser(email, name, picture, providerUserId));
-
+        User user = userCredentialRepository
+                .findByProviderAndProviderUserId(AuthProvider.GOOGLE, providerUserId)
+                .map(UserCredential::getUser)
+                .orElseGet(() -> findOrCreateGoogleUser(email, name, picture, providerUserId));
+        ensureUserIsActive(user);
 
         String accessToken = jwtService.generateToken(user);
         String refreshToken = refreshTokenService.createRefreshToken(user);
@@ -117,9 +112,11 @@ public class AuthService {
                 jwtService.getExpirationInSeconds()
         );
     }
+
     @Transactional
-    public AuthResponse refresh(RefreshTokenRequest dto){
+    public AuthResponse refresh(RefreshTokenRequest dto) {
         User user = refreshTokenService.validateAndRotate(dto.refreshToken());
+        ensureUserIsActive(user);
 
         String accessToken = jwtService.generateToken(user);
         String refreshToken = refreshTokenService.createRefreshToken(user);
@@ -134,20 +131,21 @@ public class AuthService {
     }
 
     @Transactional
-    public void logout(RefreshTokenRequest dto){
+    public void logout(RefreshTokenRequest dto) {
         refreshTokenService.revoke(dto.refreshToken());
     }
+
     @Transactional
-    public UserResponse me(UUID userId){
-        User user = userRepository.findById(userId).
-                orElseThrow((()-> new InvalidCredentialsException("Invalid user")));
+    public UserResponse me(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid user"));
+        ensureUserIsActive(user);
 
         return userMapper.toResponse(user);
     }
 
-
-    private User findOrCreateGoogleUser(String email, String name, String picture, String providerUserId){
-        User user = userRepository.findByEmail(email).orElseGet(()->{
+    private User findOrCreateGoogleUser(String email, String name, String picture, String providerUserId) {
+        User user = userRepository.findByEmail(email).orElseGet(() -> {
             User newUser = new User();
             newUser.setEmail(email);
             newUser.setName(name);
@@ -155,13 +153,24 @@ public class AuthService {
             return newUser;
         });
 
-        UserCredential credential = new UserCredential();
-        credential.setProvider(AuthProvider.GOOGLE);
-        credential.setProviderUserId(providerUserId);
-        credential.setUser(user);
+        boolean googleCredentialExists = user.getCredentials().stream()
+                .anyMatch(credential -> credential.getProvider() == AuthProvider.GOOGLE
+                        && providerUserId.equals(credential.getProviderUserId()));
 
-        user.getCredentials().add(credential);
+        if (!googleCredentialExists) {
+            UserCredential credential = new UserCredential();
+            credential.setProvider(AuthProvider.GOOGLE);
+            credential.setProviderUserId(providerUserId);
+            credential.setUser(user);
+            user.getCredentials().add(credential);
+        }
 
         return userRepository.save(user);
+    }
+
+    private void ensureUserIsActive(User user) {
+        if (!user.isEnabled()) {
+            throw new InvalidCredentialsException("Invalid credentials");
+        }
     }
 }

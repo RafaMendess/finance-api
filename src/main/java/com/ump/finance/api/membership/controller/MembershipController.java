@@ -3,7 +3,7 @@ package com.ump.finance.api.membership.controller;
 import com.ump.finance.api.common.security.ActiveOrganizationId;
 import com.ump.finance.api.membership.dto.InviteMemberRequest;
 import com.ump.finance.api.membership.dto.MembershipResponse;
-import com.ump.finance.api.membership.dto.UpdateMemberRequest;
+import com.ump.finance.api.membership.dto.UpdateMembershipRequest;
 import com.ump.finance.api.membership.service.MembershipService;
 import com.ump.finance.api.user.entity.User;
 import jakarta.validation.Valid;
@@ -18,19 +18,17 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/membership")
+@RequestMapping("/memberships")
 @RequiredArgsConstructor
 public class MembershipController {
     private final MembershipService membershipService;
 
     @GetMapping
     @PreAuthorize("@tenantSecurity.hasRole('MEMBER')")
-    public ResponseEntity<List<MembershipResponse>> listAllMembership
-            (@ActiveOrganizationId UUID organizationId
-            ){
-        return ResponseEntity.ok(
-                this.membershipService.
-                        listAllMembershipByOrganization(organizationId));
+    public ResponseEntity<List<MembershipResponse>> listAllMembership(
+            @ActiveOrganizationId UUID organizationId
+    ) {
+        return ResponseEntity.ok(membershipService.listAllMembershipByOrganization(organizationId));
     }
 
     @PostMapping
@@ -38,9 +36,8 @@ public class MembershipController {
     public ResponseEntity<MembershipResponse> inviteMembership(
             @ActiveOrganizationId UUID organizationId,
             @RequestBody @Valid InviteMemberRequest dto
-            ){
-        return ResponseEntity.status(HttpStatus.CREATED).
-                body(this.membershipService.inviteMembership(organizationId,dto));
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(membershipService.inviteMembership(organizationId, dto));
     }
 
     @PatchMapping("/{id}/role")
@@ -48,8 +45,9 @@ public class MembershipController {
     public ResponseEntity<MembershipResponse> updateMembership(
             @PathVariable UUID id,
             @ActiveOrganizationId UUID organizationId,
-            @RequestBody @Valid UpdateMemberRequest dto){
-        return ResponseEntity.ok(this.membershipService.updateMembership(organizationId,id,dto));
+            @RequestBody @Valid UpdateMembershipRequest dto
+    ) {
+        return ResponseEntity.ok(membershipService.updateMembership(organizationId, id, dto));
     }
 
     @DeleteMapping("/{id}")
@@ -57,10 +55,9 @@ public class MembershipController {
     public ResponseEntity<Void> removeMembership(
             @PathVariable UUID id,
             @ActiveOrganizationId UUID organizationId,
-            @AuthenticationPrincipal User currentUser){
-        this.membershipService.removeMembership(organizationId, id, currentUser.getId());
+            @AuthenticationPrincipal User currentUser
+    ) {
+        membershipService.removeMembership(organizationId, id, currentUser.getId());
         return ResponseEntity.noContent().build();
     }
-
-
 }

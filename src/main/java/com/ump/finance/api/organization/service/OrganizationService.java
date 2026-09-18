@@ -6,8 +6,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ump.finance.api.common.exceptions.BadRequestException;
 import com.ump.finance.api.common.exceptions.NotFoundException;
 import com.ump.finance.api.common.exceptions.UnauthorizedException;
+import com.ump.finance.api.common.utils.StringNormalizer;
 import com.ump.finance.api.membership.entity.Membership;
 import com.ump.finance.api.membership.entity.Role;
 import com.ump.finance.api.membership.repository.MembershipRepository;
@@ -35,6 +37,8 @@ public class OrganizationService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
         Organization organization = organizationMapper.toEntity(dto);
+        organization.setName(StringNormalizer.trim(dto.name()));
+        organization.setType(StringNormalizer.trim(dto.type()));
 
         var savedOrganization = organizationRepository.save(organization);
 
@@ -69,30 +73,30 @@ public class OrganizationService {
     public OrganizationResponse updateOrganization(
             UUID organizationId,
             UUID currentUserId,
-            UpdateOrganizationRequest dto) { 
-
-   
+            UpdateOrganizationRequest dto) {
         var organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new NotFoundException("Organization not found"));
 
-       
         var membership = membershipRepository.findByUserIdAndOrganizationId(currentUserId, organizationId)
                 .orElseThrow(() -> new NotFoundException("User is not a member of this organization"));
-
 
         if (membership.getRole() != Role.ADMIN && membership.getRole() != Role.OWNER) {
             throw new UnauthorizedException("User does not have permission to update this organization");
         }
 
-        if (dto.name() != null && !dto.name().isBlank()) {
-            organization.setName(dto.name());
+        if (dto.name() != null) {
+            if (dto.name().isBlank()) {
+                throw new BadRequestException("Organization name cannot be blank");
+            }
+            organization.setName(StringNormalizer.trim(dto.name()));
         }
-        if (dto.type() != null && !dto.type().isBlank()) {
-            organization.setType(dto.type());
+        if (dto.type() != null) {
+            if (dto.type().isBlank()) {
+                throw new BadRequestException("Organization type cannot be blank");
+            }
+            organization.setType(StringNormalizer.trim(dto.type()));
         }
-       
-        
+
         return organizationMapper.toResponse(organization);
     }
-
 }

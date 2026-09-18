@@ -1,63 +1,28 @@
-version: '3.8'
-
-
-
 services:
-
-  # Banco de Dados com Suporte Espacial (PostGIS)
-
   db:
-
     image: postgres:16
-
     container_name: finance-api
-
     restart: unless-stopped
-
     environment:
-
       POSTGRES_DB: finance
-
       POSTGRES_USER: user_admin
-
       POSTGRES_PASSWORD: password123
-
     ports:
-
       - "5432:5432"
-
     volumes:
-
       - pg_data:/var/lib/postgresql/data
 
-
-
-  # Interface de Gerenciamento Profissional (pgAdmin)
-
   pgadmin:
-
     image: dpage/pgadmin4:7
-
     container_name: finance-api-pgadmin
-
     restart: unless-stopped
-
     environment:
-
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
-
       PGADMIN_DEFAULT_PASSWORD: root
-
     ports:
-
-      - "8888:80" # Acesse em localhost:8888
-
+      - "8888:80"
     depends_on:
-
       - db
 
-
-
 volumes:
-
   pg_data:

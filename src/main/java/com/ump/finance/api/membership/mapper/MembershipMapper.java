@@ -2,7 +2,7 @@ package com.ump.finance.api.membership.mapper;
 
 import com.ump.finance.api.membership.dto.InviteMemberRequest;
 import com.ump.finance.api.membership.dto.MembershipResponse;
-import com.ump.finance.api.membership.dto.UpdateMemberRequest;
+import com.ump.finance.api.membership.dto.UpdateMembershipRequest;
 import com.ump.finance.api.membership.entity.Membership;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
@@ -25,5 +25,5 @@ public interface MembershipMapper {
 
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "role", source = "role")
-    void updateEntity(UpdateMemberRequest request, @MappingTarget Membership membership);
+    void updateEntity(UpdateMembershipRequest request, @MappingTarget Membership membership);
 }
