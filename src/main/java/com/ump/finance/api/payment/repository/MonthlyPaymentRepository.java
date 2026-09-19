@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -37,4 +38,7 @@ public interface MonthlyPaymentRepository extends JpaRepository<MonthlyPayment, 
             @Param("month") Integer month,
             Pageable pageable
     );
+
+    @Query("SELECT mp FROM MonthlyPayment mp WHERE mp.id = :id AND mp.member.organization.id = :activeOrganizationId")
+    Optional<MonthlyPayment> findByIdAndOrganization(@Param("id")UUID id,@Param("activeOrganizationId") UUID activeOrganizationId);
 }

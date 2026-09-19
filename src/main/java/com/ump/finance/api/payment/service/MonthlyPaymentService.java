@@ -4,6 +4,7 @@ import com.ump.finance.api.common.exceptions.ConflictException;
 import com.ump.finance.api.common.exceptions.NotFoundException;
 import com.ump.finance.api.common.exceptions.UnauthorizedException;
 import com.ump.finance.api.member.repository.MemberRepository;
+import com.ump.finance.api.organization.repository.OrganizationRepository;
 import com.ump.finance.api.payment.dto.MonthlyPaymentRequest;
 import com.ump.finance.api.payment.dto.MonthlyPaymentResponse;
 import com.ump.finance.api.payment.dto.PaymentFilter;
@@ -11,6 +12,9 @@ import com.ump.finance.api.payment.dto.UpdateMonthlyPaymentRequest;
 import com.ump.finance.api.payment.entity.MonthlyPayment;
 import com.ump.finance.api.payment.mapper.MonthlyPaymentMapper;
 import com.ump.finance.api.payment.repository.MonthlyPaymentRepository;
+import com.ump.finance.api.transaction.entity.FinancialTransaction;
+import com.ump.finance.api.transaction.entity.TransactionType;
+import com.ump.finance.api.transaction.repository.FinancialTransactionRepository;
 import com.ump.finance.api.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,7 +30,9 @@ public class MonthlyPaymentService {
     private final MonthlyPaymentRepository monthlyPaymentRepository;
     private final MemberRepository memberRepository;
     private final UserRepository userRepository;
+    private final OrganizationRepository organizationRepository;
     private final MonthlyPaymentMapper mapper;
+    private final FinancialTransactionRepository financialTransactionRepository;
 
     @Transactional
     public MonthlyPaymentResponse create(
@@ -49,6 +55,7 @@ public class MonthlyPaymentService {
         payment.setRegisteredBy(currentUser);
         payment.setMember(member);
 
+        this.generateTransaction(payment);
 
         return mapper.toResponse(monthlyPaymentRepository.save(payment));
     }
@@ -74,7 +81,7 @@ public class MonthlyPaymentService {
         if(!payment.getMember().getOrganization().getId().equals(activeOrganizationId)){
             throw new UnauthorizedException("You are not authorized to delete this monthly payment");
         }
-
+        financialTransactionRepository.deleteByMonthlyPaymentId(payment.getId());
         monthlyPaymentRepository.delete(payment);
     }
 
@@ -112,5 +119,21 @@ public class MonthlyPaymentService {
                 filter.month(),
                 pageable
         ).map(mapper::toResponse);
+    }
+
+
+    public void generateTransaction(MonthlyPayment payment){
+        if(financialTransactionRepository.existsByMonthlyPaymentId(payment.getId()))
+            throw new ConflictException("Monthly payment already exists in financial transactions");
+
+        FinancialTransaction transaction = new FinancialTransaction();
+        transaction.setType(TransactionType.INCOME);
+        transaction.setCategory("Mensalidade");
+        transaction.setValue(payment.getValue());
+        transaction.setTransactionDate(payment.getPaymentDate());
+        transaction.setCreatedBy(payment.getRegisteredBy());
+        transaction.setOrganization(payment.getMember().getOrganization());
+        transaction.setMonthlyPayment(payment);
+
     }
 }
