@@ -15,5 +15,7 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
 
     Optional<Member> findByIdAndOrganizationId(UUID id, UUID organizationId);
 
+    Optional<Member> findByIdAndActiveTrueAndOrganizationId(UUID id, UUID organizationId);
+
     List<Member> findByOrganizationId(UUID organizationId);
 }
