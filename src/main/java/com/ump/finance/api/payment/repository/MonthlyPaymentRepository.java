@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,4 +42,14 @@ public interface MonthlyPaymentRepository extends JpaRepository<MonthlyPayment, 
 
     @Query("SELECT mp FROM MonthlyPayment mp WHERE mp.id = :id AND mp.member.organization.id = :activeOrganizationId")
     Optional<MonthlyPayment> findByIdAndOrganization(@Param("id")UUID id,@Param("activeOrganizationId") UUID activeOrganizationId);
+
+    @Query("SELECT COALESCE(SUM(mp.value), 0) FROM MonthlyPayment mp " +
+            "WHERE mp.member.organization.id = :organizationId " +
+            "AND mp.year = :year " +
+            "AND mp.month = :month")
+    BigDecimal sumPaidAmountByPeriod(
+            @Param("organizationId") UUID organizationId,
+            @Param("year") int year,
+            @Param("month") int month
+    );
 }
