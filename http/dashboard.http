@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:8080
+@accessToken = cole-o-aqui
+@organizationId = 00000000-0000-0000-0000-000000000001
+
+### Resumo financeiro
+GET {{baseUrl}}/dashboard/summary?year=2026&month=9
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Resumo por categoria
+GET {{baseUrl}}/dashboard/categories-summary?year=2026&month=9&type=EXPENSE
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Fluxo de caixa anual
+GET {{baseUrl}}/dashboard/cash-flow?year=2026
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Resumo de pagamentos mensais
+GET {{baseUrl}}/dashboard/monthly-payments-summary?year=2026&month=9
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Pagamentos mensais pendentes
+GET {{baseUrl}}/dashboard/monthly-payments-pending?year=2026&month=9
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}

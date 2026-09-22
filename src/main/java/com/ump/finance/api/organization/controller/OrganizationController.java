@@ -19,6 +19,9 @@ import com.ump.finance.api.organization.dto.OrganizationResponse;
 import com.ump.finance.api.organization.dto.UpdateOrganizationRequest;
 import com.ump.finance.api.organization.service.OrganizationService;
 import com.ump.finance.api.user.entity.User;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,11 +30,14 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/organizations")
 @RequiredArgsConstructor 
+@Tag(name = "Organizações")
+@SecurityRequirement(name = "bearerAuth")
 public class OrganizationController {
 
     private final OrganizationService organizationService;
 
     @PostMapping
+    @Operation(summary = "Criar organização")
     public ResponseEntity<OrganizationResponse> create(
             @RequestBody @Valid OrganizationRequest request,
             @AuthenticationPrincipal User currentUser) {
@@ -41,6 +47,7 @@ public class OrganizationController {
     }
 
     @GetMapping("/me")
+    @Operation(summary = "Listar minhas organizações")
     public ResponseEntity<List<OrganizationResponse>> getMyOrganizations(
             @AuthenticationPrincipal User currentUser) {
         
@@ -49,6 +56,7 @@ public class OrganizationController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consultar organização")
     @PreAuthorize("@tenantSecurity.hasRole(#id, 'MEMBER')")
     public ResponseEntity<OrganizationResponse> getById(@PathVariable UUID id) {
         var response = organizationService.getById(id);
@@ -56,6 +64,7 @@ public class OrganizationController {
     }
 
     @PatchMapping("/{id}")
+    @Operation(summary = "Atualizar organização")
     @PreAuthorize("@tenantSecurity.hasRole(#id, 'ADMIN')")
     public ResponseEntity<OrganizationResponse> update(
             @PathVariable UUID id,

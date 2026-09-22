@@ -5,8 +5,11 @@ import com.ump.finance.api.transaction.dto.FinancialTransactionRequest;
 import com.ump.finance.api.transaction.dto.FinancialTransactionResponse;
 import com.ump.finance.api.transaction.dto.TransactionFilter;
 import com.ump.finance.api.transaction.dto.UpdateFinancialTransactionRequest;
-import com.ump.finance.api.transaction.entity.FinancialTransaction;
 import com.ump.finance.api.transaction.service.FinancialTransactionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -25,13 +28,16 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/financial-transactions")
 @RequiredArgsConstructor
+@Tag(name = "Transações financeiras")
+@SecurityRequirement(name = "bearerAuth")
 public class FinancialTransactionController {
     private final FinancialTransactionService financialTransactionService;
 
     @PostMapping
+    @Operation(summary = "Criar transação financeira")
     @PreAuthorize("@tenantSecurity.hasRole('ADMIN')")
     public ResponseEntity<FinancialTransactionResponse> create(
-            @ActiveOrganizationId UUID activeOrganizationId,
+            @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId,
             @AuthenticationPrincipal UUID currentUserId,
             @RequestBody @Valid FinancialTransactionRequest dto
             ){
@@ -41,9 +47,10 @@ public class FinancialTransactionController {
     }
 
     @GetMapping
+    @Operation(summary = "Listar transações financeiras")
     @PreAuthorize("@tenantSecurity.hasRole('MEMBER')")
     public ResponseEntity<Page<FinancialTransactionResponse>> getAll(
-            @ActiveOrganizationId UUID activeOrganizationId,
+            @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId,
             @Valid @ParameterObject TransactionFilter filter,
             @ParameterObject
             @PageableDefault(size = 20, sort = "transactionDate",
@@ -54,15 +61,17 @@ public class FinancialTransactionController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consultar transação financeira")
     @PreAuthorize("@tenantSecurity.hasRole('MEMBER')")
-    public ResponseEntity<FinancialTransactionResponse> getById(@PathVariable UUID id, @ActiveOrganizationId UUID activeOrganizationId){
+    public ResponseEntity<FinancialTransactionResponse> getById(@PathVariable UUID id, @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId){
         return ResponseEntity.ok(this.financialTransactionService.getById(activeOrganizationId,id));
     }
 
     @PatchMapping("/{id}")
+    @Operation(summary = "Atualizar transação financeira")
     @PreAuthorize("@tenantSecurity.hasRole('ADMIB')")
     public ResponseEntity<FinancialTransactionResponse> update(
-            @ActiveOrganizationId UUID activeOrganizationId,
+            @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId,
             @PathVariable UUID id,
             @RequestBody @Valid UpdateFinancialTransactionRequest dto
             ){
@@ -70,8 +79,9 @@ public class FinancialTransactionController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Excluir transação financeira")
     @PreAuthorize("@tenantSecurity.hasRole('ADMIN')")
-    public ResponseEntity<Void>  delete(@PathVariable UUID id, @ActiveOrganizationId UUID activeOrganizationId){
+    public ResponseEntity<Void>  delete(@PathVariable UUID id, @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId){
         this.financialTransactionService.delete(activeOrganizationId,id);
         return ResponseEntity.noContent().build();
     }

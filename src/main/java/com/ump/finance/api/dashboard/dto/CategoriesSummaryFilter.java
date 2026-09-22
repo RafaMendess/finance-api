@@ -4,17 +4,19 @@ import com.ump.finance.api.transaction.entity.TransactionType;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+@Schema(description = "Filtros do resumo financeiro por categoria")
 public record CategoriesSummaryFilter(
-        @NotNull
+        @Schema(description = "Ano de referência", example = "2026", minimum = "2000", requiredMode = Schema.RequiredMode.REQUIRED) @NotNull
         @Min(2000)
         Integer year,
 
-        @NotNull
+        @Schema(description = "Mês de referência", example = "9", minimum = "1", maximum = "12", requiredMode = Schema.RequiredMode.REQUIRED) @NotNull
         @Min(1)
         @Max(12)
         Integer month,
 
-        @NotNull
+        @Schema(description = "Tipo de transação", example = "EXPENSE", requiredMode = Schema.RequiredMode.REQUIRED) @NotNull
         TransactionType type
 ) {}

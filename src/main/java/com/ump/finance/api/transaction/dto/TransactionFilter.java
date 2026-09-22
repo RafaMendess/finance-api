@@ -5,14 +5,16 @@ import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+@Schema(description = "Filtros para consulta paginada de transações")
 public record TransactionFilter(
-        TransactionType type,
-        @Size(max = 100)
+        @Schema(description = "Filtra pelo tipo da transação", example = "EXPENSE") TransactionType type,
+        @Schema(description = "Filtra pela categoria", example = "Alimentacao") @Size(max = 100)
         String category,
-        @PastOrPresent
+        @Schema(description = "Data inicial do período", example = "2026-09-01") @PastOrPresent
         LocalDate startDate,
-        LocalDate endData,
-        Boolean isMonthlyPayment
+        @Schema(description = "Data final do período", example = "2026-09-30") LocalDate endData,
+        @Schema(description = "Filtra transações vinculadas a pagamentos mensais", example = "false") Boolean isMonthlyPayment
 ) {
 }

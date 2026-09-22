@@ -1,0 +1,80 @@
+@baseUrl = http://localhost:8080
+@accessToken = cole-o-aqui
+@organizationId = 00000000-0000-0000-0000-000000000001
+@memberId = 00000000-0000-0000-0000-000000000002
+@membershipId = 00000000-0000-0000-0000-000000000003
+
+### Listar membros
+GET {{baseUrl}}/members?activeOnly=true
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Criar membro
+POST {{baseUrl}}/members
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "name": "Joao da Silva",
+  "phone": "11999999999",
+  "monthlyFee": 250.00
+}
+
+### Consultar membro
+GET {{baseUrl}}/members/{{memberId}}
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Atualizar membro
+PATCH {{baseUrl}}/members/{{memberId}}
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "name": "Joao da Silva Santos",
+  "phone": "11988888888",
+  "monthlyFee": 300.00
+}
+
+### Ativar membro
+PATCH {{baseUrl}}/members/{{memberId}}/activate
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Remover membro
+DELETE {{baseUrl}}/members/{{memberId}}
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Listar memberships
+GET {{baseUrl}}/memberships
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Convidar membro
+POST {{baseUrl}}/memberships
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "email": "colaborador@exemplo.com",
+  "role": "MEMBER"
+}
+
+### Alterar papel do membro
+PATCH {{baseUrl}}/memberships/{{membershipId}}/role
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "role": "ADMIN"
+}
+
+### Remover membership
+DELETE {{baseUrl}}/memberships/{{membershipId}}
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
