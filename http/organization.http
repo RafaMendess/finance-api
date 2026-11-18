@@ -1,0 +1,52 @@
+@baseUrl = http://localhost:8080
+@accessToken = cole-o-aqui
+@organizationId = 00000000-0000-0000-0000-000000000001
+
+### Criar organização
+POST {{baseUrl}}/organizations
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "name": "Minha Empresa",
+  "type": "LTDA"
+}
+
+### Listar minhas organizações
+GET {{baseUrl}}/organizations/me
+Authorization: Bearer {{accessToken}}
+
+### Consultar organização
+GET {{baseUrl}}/organizations/{{organizationId}}
+Authorization: Bearer {{accessToken}}
+
+### Atualizar organização
+PATCH {{baseUrl}}/organizations/{{organizationId}}
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "name": "Minha Empresa Ltda",
+  "type": "LTDA"
+}
+
+### Criar configuração anual
+POST {{baseUrl}}/organization-configs
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "year": 2026,
+  "initialBalance": 10000.00
+}
+
+### Listar configurações anuais
+GET {{baseUrl}}/organization-configs
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Consultar configuração por ano
+GET {{baseUrl}}/organization-configs/year/2026
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}

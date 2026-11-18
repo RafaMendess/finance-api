@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/finance
+    username: user_admin
+    password: password123
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    show-sql: true
+
+    properties:
+      hibernate:
+        format_sql: true
+
+jwt:
+  secret: 12345678901234567890123456789012
+
+google:
+  client-id: mock-client-id.apps.googleusercontent.com
+
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG

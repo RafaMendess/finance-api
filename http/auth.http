@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:8080
+@email = usuario@exemplo.com
+@password = SenhaSegura123
+@refreshToken = cole-o-aqui
+@accessToken = cole-o-aqui
+
+### Cadastrar usuário
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "name": "Maria Silva",
+  "pictureUrl": "https://example.com/avatar.png"
+}
+
+### Entrar
+# Copie o accessToken e o refreshToken da resposta para as variáveis acima.
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Entrar com Google
+POST {{baseUrl}}/auth/login/google
+Content-Type: application/json
+
+{
+  "idToken": "cole-o-id-token-do-google-aqui"
+}
+
+### Renovar tokens
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Consultar usuário autenticado
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Sair
+POST {{baseUrl}}/auth/logout
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "refreshToken": "{{refreshToken}}"
+}

@@ -1,0 +1,31 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    show-sql: false
+
+  flyway:
+    enabled: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+
+google:
+  client-id: ${GOOGLE_CLIENT_ID}
+
+refresh-token:
+  expiration-days: ${REFRESH_TOKEN_EXPIRATION_DAYS:7}
+
+otp:
+  expiration-minutes: ${OTP_EXPIRATION_MINUTES:10}
+  max-attempts: ${OTP_MAX_ATTEMPTS:5}
+

@@ -1,0 +1,93 @@
+@baseUrl = http://localhost:8080
+@accessToken = cole-o-aqui
+@organizationId = 00000000-0000-0000-0000-000000000001
+@memberId = 00000000-0000-0000-0000-000000000002
+@monthlyPaymentId = 00000000-0000-0000-0000-000000000003
+@transactionId = 00000000-0000-0000-0000-000000000004
+
+### Criar pagamento mensal
+POST {{baseUrl}}/monthly-payments
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "memberId": "{{memberId}}",
+  "value": 250.00,
+  "month": 9,
+  "year": 2026,
+  "paymentDate": "2026-09-10",
+  "generateTransaction": true
+}
+
+### Listar pagamentos mensais
+GET {{baseUrl}}/monthly-payments?month=9&year=2026&page=0&size=20&sort=paymentDate,asc
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Listar pagamentos de um membro
+GET {{baseUrl}}/monthly-payments/members/{{memberId}}?month=9&year=2026&page=0&size=20&sort=paymentDate,asc
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Atualizar pagamento mensal
+PATCH {{baseUrl}}/monthly-payments/{{monthlyPaymentId}}
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "month": 9,
+  "year": 2026,
+  "value": 275.00,
+  "paymentDate": "2026-09-11"
+}
+
+### Excluir pagamento mensal
+DELETE {{baseUrl}}/monthly-payments/{{monthlyPaymentId}}
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Criar transação financeira
+POST {{baseUrl}}/financial-transactions
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "type": "EXPENSE",
+  "category": "Alimentacao",
+  "value": 85.90,
+  "description": "Almoco com cliente",
+  "transactionDate": "2026-09-22",
+  "monthlyPaymentId": null
+}
+
+### Listar transações financeiras
+GET {{baseUrl}}/financial-transactions?type=EXPENSE&category=Alimentacao&startDate=2026-09-01&endData=2026-09-30&isMonthlyPayment=false&page=0&size=20&sort=transactionDate,asc
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Consultar transação financeira
+GET {{baseUrl}}/financial-transactions/{{transactionId}}
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+### Atualizar transação financeira
+PATCH {{baseUrl}}/financial-transactions/{{transactionId}}
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
+
+{
+  "type": "INCOME",
+  "category": "Salario",
+  "description": "Recebimento mensal",
+  "value": 5000.00,
+  "transactionDate": "2026-09-22"
+}
+
+### Excluir transação financeira
+DELETE {{baseUrl}}/financial-transactions/{{transactionId}}
+Authorization: Bearer {{accessToken}}
+X-Organization-Id: {{organizationId}}
