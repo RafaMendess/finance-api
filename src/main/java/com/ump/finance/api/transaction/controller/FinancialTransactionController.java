@@ -6,6 +6,7 @@ import com.ump.finance.api.transaction.dto.FinancialTransactionResponse;
 import com.ump.finance.api.transaction.dto.TransactionFilter;
 import com.ump.finance.api.transaction.dto.UpdateFinancialTransactionRequest;
 import com.ump.finance.api.transaction.service.FinancialTransactionService;
+import com.ump.finance.api.user.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -38,12 +39,12 @@ public class FinancialTransactionController {
     @PreAuthorize("@tenantSecurity.hasRole('ADMIN')")
     public ResponseEntity<FinancialTransactionResponse> create(
             @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId,
-            @AuthenticationPrincipal UUID currentUserId,
+            @AuthenticationPrincipal User currentUser,
             @RequestBody @Valid FinancialTransactionRequest dto
             ){
         return ResponseEntity.status(HttpStatus.CREATED).
                 body(this.financialTransactionService.
-                        create(activeOrganizationId,currentUserId,dto));
+                        create(activeOrganizationId,currentUser.getId(),dto));
     }
 
     @GetMapping
@@ -69,7 +70,7 @@ public class FinancialTransactionController {
 
     @PatchMapping("/{id}")
     @Operation(summary = "Atualizar transação financeira")
-    @PreAuthorize("@tenantSecurity.hasRole('ADMIB')")
+    @PreAuthorize("@tenantSecurity.hasRole('ADMIN')")
     public ResponseEntity<FinancialTransactionResponse> update(
             @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId,
             @PathVariable UUID id,

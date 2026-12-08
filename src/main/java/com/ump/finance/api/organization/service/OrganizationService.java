@@ -3,6 +3,7 @@ package com.ump.finance.api.organization.service;
 import java.util.List;
 import java.util.UUID;
 
+import com.ump.finance.api.organization.dto.MyOrganizationResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,12 +61,11 @@ public class OrganizationService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrganizationResponse> getAllByUserId(UUID userId) {
-        List<Organization> organizations = membershipRepository.findByUserIdWithOrganization(userId).stream()
-                .map(Membership::getOrganization).toList();
-
-        return organizations.stream()
-                .map(organizationMapper::toResponse)
+    public List<MyOrganizationResponse> getAllByUserId(UUID userId) {
+        return membershipRepository.findByUserIdWithOrganization(userId).stream()
+                .map(m -> MyOrganizationResponse.of(
+                        organizationMapper.toResponse(m.getOrganization()),
+                        m.getRole()))
                 .toList();
     }
 

@@ -132,15 +132,18 @@ public class DashboardService {
     public MonthlyPaymentSummaryResponse getMonthlyPaymentSummary(
             UUID activeOrganizationId,
             MonthlyPaymentFilter filter) {
-
+        
         BigDecimal expected = memberRepository.sumExpectedMonthlyFees(activeOrganizationId);
-
-        BigDecimal paid = monthlyPaymentRepository.
-                sumPaidAmountByPeriod(activeOrganizationId, filter.year(),filter.month());
-
+        BigDecimal paid = monthlyPaymentRepository
+                .sumPaidAmountByPeriod(activeOrganizationId, filter.year(), filter.month());
         BigDecimal pending = expected.subtract(paid).max(BigDecimal.ZERO);
 
-        return new MonthlyPaymentSummaryResponse(expected, paid, pending);
+        long active = memberRepository.countByOrganizationIdAndActiveTrue(activeOrganizationId);
+        long pendingCount = memberRepository
+                .countPendingMembersByPeriod(activeOrganizationId, filter.year(), filter.month());
+
+        return new MonthlyPaymentSummaryResponse(
+                expected, paid, pending, active - pendingCount, pendingCount);
     }
 
     @Transactional(readOnly = true)

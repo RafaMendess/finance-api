@@ -1,8 +1,8 @@
 @baseUrl = http://localhost:8080
 @email = usuario@exemplo.com
 @password = SenhaSegura123
-@refreshToken = cole-o-aqui
-@accessToken = cole-o-aqui
+@refreshToken =VRvF240krGZGl2tanpNhkV6JYpNsXRNisIys8Ls9UuDVr4CRAFexSSv_M0l8zwuCK82TImTUFBVGWN5ZaJujFQ
+@accessToken = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c3VhcmlvQGV4ZW1wbG8uY29tIiwidXNlcklkIjoiMGJjOTM4MzQtZTk2My00ZDk5LWFkYTctMmUxZjI3ZWZkZWE3IiwiaWF0IjoxNzkwMTE1ODI5LCJleHAiOjE3OTAxMTk0Mjl9.pLZmeSUoiYq6hOvAv9TfmbIqD-3b9w97xV_YImCiYzo
 
 ### Cadastrar usuário
 POST {{baseUrl}}/auth/register

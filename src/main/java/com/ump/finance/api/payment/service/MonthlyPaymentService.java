@@ -135,5 +135,6 @@ public class MonthlyPaymentService {
         transaction.setOrganization(payment.getMember().getOrganization());
         transaction.setMonthlyPayment(payment);
 
+        financialTransactionRepository.save(transaction);
     }
 }
