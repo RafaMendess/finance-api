@@ -1,8 +1,6 @@
 package com.ump.finance.api.common.exceptions.handler;
 
 import com.ump.finance.api.common.exceptions.BusinessException;
-import com.ump.finance.api.common.exceptions.InvalidCredentialsException;
-import com.ump.finance.api.common.exceptions.InvalidRefreshTokenException;
 import com.ump.finance.api.common.exceptions.dto.ErrorResponse;
 import com.ump.finance.api.common.exceptions.dto.ValidationErrorResponse;
 import org.springframework.http.HttpStatus;

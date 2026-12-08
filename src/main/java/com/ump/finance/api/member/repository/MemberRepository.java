@@ -44,4 +44,17 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
             @Param("year") int year,
             @Param("month") int month
     );
+
+    long countByOrganizationIdAndActiveTrue(UUID organizationId);
+
+    @Query("SELECT COUNT(m) FROM Member m " +
+            "WHERE m.organization.id = :organizationId " +
+            "AND m.active = true " +
+            "AND NOT EXISTS (" +
+            "    SELECT 1 FROM MonthlyPayment mp " +
+            "    WHERE mp.member = m AND mp.year = :year AND mp.month = :month)")
+    long countPendingMembersByPeriod(
+            @Param("organizationId") UUID organizationId,
+            @Param("year") int year,
+            @Param("month") int month);
 }

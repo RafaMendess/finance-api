@@ -6,6 +6,7 @@ import com.ump.finance.api.payment.dto.MonthlyPaymentResponse;
 import com.ump.finance.api.payment.dto.PaymentFilter;
 import com.ump.finance.api.payment.dto.UpdateMonthlyPaymentRequest;
 import com.ump.finance.api.payment.service.MonthlyPaymentService;
+import com.ump.finance.api.user.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -37,12 +38,12 @@ public class MonthlyPaymentController {
         @Operation(summary = "Criar pagamento mensal")
     @PreAuthorize("@tenantSecurity.hasRole('ADMIN')")
     public ResponseEntity<MonthlyPaymentResponse> create(
-            @AuthenticationPrincipal UUID currentUserId,
+            @AuthenticationPrincipal User currentUser,
             @Parameter(description = "Identificador da organização ativa", required = true, example = "00000000-0000-0000-0000-000000000001") @ActiveOrganizationId UUID activeOrganizationId,
             @RequestBody @Valid MonthlyPaymentRequest dto
     ){
         return ResponseEntity.status(HttpStatus.CREATED).
-                body(this.monthlyPaymentService.create(currentUserId, activeOrganizationId, dto));
+                body(this.monthlyPaymentService.create(currentUser.getId(), activeOrganizationId, dto));
     }
 
     @GetMapping

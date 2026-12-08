@@ -3,6 +3,7 @@ package com.ump.finance.api.organization.controller;
 import java.util.List;
 import java.util.UUID;
 
+import com.ump.finance.api.organization.dto.MyOrganizationResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -48,12 +49,11 @@ public class OrganizationController {
 
     @GetMapping("/me")
     @Operation(summary = "Listar minhas organizações")
-    public ResponseEntity<List<OrganizationResponse>> getMyOrganizations(
+    public ResponseEntity<List<MyOrganizationResponse>> getMyOrganizations(
             @AuthenticationPrincipal User currentUser) {
-        
-        var response = organizationService.getAllByUserId(currentUser.getId());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(organizationService.getAllByUserId(currentUser.getId()));
     }
+
 
     @GetMapping("/{id}")
     @Operation(summary = "Consultar organização")

@@ -11,7 +11,6 @@ import com.ump.finance.api.transaction.dto.TransactionFilter;
 import com.ump.finance.api.transaction.entity.FinancialTransaction;
 import com.ump.finance.api.transaction.repository.FinancialTransactionRepository;
 import com.ump.finance.api.user.repository.UserRepository;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
